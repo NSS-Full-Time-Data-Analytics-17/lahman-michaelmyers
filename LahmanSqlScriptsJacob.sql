@@ -309,9 +309,25 @@ AND throws = 'R'
 AND category = 'Player'
 ORDER BY yearid
 
-SELECT *
-FROM halloffame
+SELECT DISTINCT h.yearid, namefirst, namelast, inducted, throws
+FROM halloffame h
+INNER JOIN people p
+USING (playerid)
+INNER JOIN pitching pt
+USING (playerid)
+WHERE inducted = 'Y'
+AND throws = 'L'
+AND category = 'Player'
+ORDER BY yearid
 
 SELECT namefirst, namelast, weight, height
 FROM people
 ORDER BY weight DESC NULLS LAST
+
+
+---Bonus
+---Q1
+SELECT DISTINCT lgid, teamid, (SELECT MAX(w) AS max_wins 
+FROM teams 
+WHERE lgid IN ('AL', 'NL'))
+AND yearid = 2016
