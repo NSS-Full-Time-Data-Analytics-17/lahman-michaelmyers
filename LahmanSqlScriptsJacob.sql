@@ -72,6 +72,13 @@ AND wswin = 'N'
 GROUP BY yearid, name
 ORDER BY wins DESC;
 
+---
+SELECT name, yearid, MIN(w) AS wins
+FROM teams
+WHERE yearid BETWEEN 1970 AND 2016
+AND wswin = 'Y'
+GROUP BY yearid, name
+ORDER BY wins;
 
 ---
 SELECT name, yearid, MIN(w) AS wins
@@ -93,6 +100,14 @@ AND yearid != 1981
 GROUP BY yearid
 ORDER BY yearid
 )
+
+--SELECT yearid,
+--        teamid,
+--		SUM(w) AS total_wins
+--FROM teams
+--WHERE yearid BETWEEN 1970 AND 2016 AND wswin = 'Y'
+--GROUP BY yearid,teamid
+--HAVING SUM(w) = MAX(w)
 
 ---8
 SELECT SUM(h.attendance) / SUM(h.games) as avg_attendance, h.year, t.name, p.park_name
@@ -173,7 +188,7 @@ ON ht.playerid = p.playerid
 WHERE max_hr = hr_2016
 ORDER BY hr_2016 DESC, namelast, namefirst;
 
----Q11
+---Q11 No correlation between wins and salaries
 WITH num_of_wins AS(
 SELECT teamid, yearid, SUM(w) as num_wins
 FROM teams
@@ -223,7 +238,7 @@ SELECT *
 FROM next_year
 ORDER BY yearid, name;
 
----Q12C
+---Q12C No correlation on increase in fans, if anything a lot of them decrease or are similar.
 
 WITH playoff_att AS (
 SELECT yearid, teamid, franchid, name, divwin, wcwin, (attendance / ghome) AS per_game_avg_att
@@ -265,6 +280,15 @@ USING (playerid)
 WHERE throws = 'L'
 AND BFP >= 25)
 
+
+SELECT playerid, (b.h + b.h2b + b.h3b + b.hr)  AS effectiveness
+FROM batting b
+INNER JOIN people p
+USING (playerid)
+INNER JOIN pitching pt
+USING (playerid)
+WHERE throws = 'L'
+
 ---Q13B Lefties gain a slight bump in Cy Young awards (33% wr) but righties are more likely to win it based off sheer numbers.
 SELECT namefirst, namelast, awardid, yearid, throws
 FROM awardsplayers a
@@ -273,7 +297,7 @@ USING (playerid)
 WHERE awardid = 'Cy Young Award'
 AND throws = 'L'
 
----Q13C
+---Q13C At a 23% rate, Lefties do not seem to have any advantage to getting to the HOF. 
 SELECT DISTINCT h.yearid, namefirst, namelast, inducted, throws
 FROM halloffame h
 INNER JOIN people p
@@ -281,9 +305,13 @@ USING (playerid)
 INNER JOIN pitching pt
 USING (playerid)
 WHERE inducted = 'Y'
-AND throws = 'L'
+AND throws = 'R'
+AND category = 'Player'
 ORDER BY yearid
 
 SELECT *
 FROM halloffame
 
+SELECT namefirst, namelast, weight, height
+FROM people
+ORDER BY weight DESC NULLS LAST
